@@ -11,13 +11,25 @@ document.addEventListener('DOMContentLoaded', () => {
     context:['Сейчас: ','Current page: ','Қазір: '],lesson:['Окно урока','Lesson window','Сабақ терезесі'],practice:['Практикум','Activity','Практикум'],'practice-editor':['Редактор практикума','Activity editor','Практикум редакторы'],
     help:['Как здесь работать','Help with this page','Бетті пайдалану'],menu:['Все разделы','All sections','Барлық бөлімдер'],
     label:['Команда или вопрос','Command or question','Пәрмен немесе сұрақ'],placeholder:['Открой курсы…','Open courses…','Курстарды аш…'],
-    send:['Отправить','Send','Жіберу'],mic:['Сказать команду','Speak a command','Пәрменді айту'],stopMic:['Остановить микрофон','Stop microphone','Микрофонды тоқтату'],
+    send:['Отправить','Send','Жіберу'],mic:['Говорить с Айгуль','Talk to Aigul','Айгүлмен сөйлесу'],stopMic:['Готово — распознать','Done — transcribe','Дайын — тану'],cancelVoice:['Отменить запись','Cancel recording','Жазуды болдырмау'],
     speak:['Озвучивать ответы','Read answers aloud','Жауаптарды дауыстап оқу'],cancel:['Остановить ответ','Cancel answer','Жауапты тоқтату'],
     privacy:['Микрофон включается по кнопке. Распознавание речи может использовать сервис браузера и интернет.','The microphone starts only when you click. Speech recognition may use your browser’s online service.','Микрофон түймені басқанда қосылады. Сөйлеуді тану браузердің интернет қызметін пайдалануы мүмкін.'],
-    listening:['Слушаю… Скажите одну команду.','Listening… Say one command.','Тыңдап тұрмын… Бір пәрмен айтыңыз.'],
+    listening:['Слушаю… Скажите команду и сделайте паузу или нажмите «Готово».','Listening… Say a command, then pause or select Done.','Тыңдап тұрмын… Пәрменді айтып, кідіріңіз немесе «Дайын» түймесін басыңыз.'],
+    ready:['Для голосовой команды нажмите «Говорить с Айгуль».','For a voice command, select Talk to Aigul.','Дауыстық пәрмен үшін «Айгүлмен сөйлесу» түймесін басыңыз.'],
+    voiceChecking:['Проверяю голосовой ввод…','Checking voice input…','Дауыспен енгізуді тексеріп жатырмын…'],
+    requesting:['Разрешите микрофон в окне браузера. Пока доступ не получен, запись не идёт.','Allow the microphone in your browser. Recording has not started yet.','Браузерде микрофонға рұқсат беріңіз. Әзірге жазу басталған жоқ.'],
+    processing:['Распознаю вашу команду… Микрофон уже выключен.','Transcribing your command… The microphone is already off.','Пәрменіңізді танып жатырмын… Микрофон өшірілді.'],
+    privacyServer:['Запись до 20 секунд отправляется в Gemini после паузы или «Готово». Портал не сохраняет аудио. Закрытие окна отменяет запись.','Up to 20 seconds of audio is sent to Gemini after a pause or Done. The portal does not save audio. Closing this panel cancels recording.','20 секундқа дейінгі жазба кідірістен немесе «Дайын» түймесінен кейін Gemini-ге жіберіледі. Портал аудионы сақтамайды. Терезені жабу жазуды тоқтатады.'],
+    level:['Уровень микрофона','Microphone level','Микрофон деңгейі'],
+    voiceTimeout:['Микрофон или распознавание не ответили вовремя. Проверьте разрешение и повторите.','The microphone or transcription timed out. Check permission and retry.','Микрофон немесе тану қызметі уақытында жауап бермеді. Рұқсатты тексеріп, қайталаңыз.'],
+    voiceProvider:['Сейчас Gemini не смог распознать запись. Повторите позже или напишите команду.','Gemini could not transcribe the recording. Retry later or type your command.','Gemini жазбаны тани алмады. Кейінірек қайталаңыз немесе пәрменді жазыңыз.'],
+    audioUnavailable:['Не удалось включить запись. Откройте сайт по HTTPS или localhost в браузере с доступом к микрофону.','Could not start recording. Open the site over HTTPS or localhost in a browser with microphone access.','Жазуды қосу мүмкін болмады. Сайтты HTTPS немесе localhost арқылы микрофонға қолжетімді браузерде ашыңыз.'],
     noVoice:['Голосовой ввод недоступен в этом браузере. Напишите команду.','Speech recognition is unavailable in this browser. Type a command.','Бұл браузерде дауыспен енгізу қолжетімсіз. Пәрменді жазыңыз.'],
     denied:['Доступ к микрофону не разрешён. Разрешите его в настройках сайта или напишите команду.','Microphone access was denied. Allow it in site settings or type a command.','Микрофонға рұқсат берілмеді. Сайт баптауларынан рұқсат беріңіз немесе пәрменді жазыңыз.'],
     voiceError:['Не удалось распознать речь. Попробуйте ещё раз или напишите команду.','Could not recognize speech. Try again or type a command.','Сөйлеу танылмады. Қайталап көріңіз немесе пәрменді жазыңыз.'],
+    voiceNetwork:['Сервис распознавания речи браузера недоступен.','The browser speech recognition service is unavailable.','Браузердің сөйлеуді тану қызметі қолжетімсіз.'],
+    voiceDevice:['Микрофон не найден или занят другим приложением.','The microphone is missing or in use by another app.','Микрофон табылмады немесе оны басқа қолданба пайдаланып жатыр.'],
+    voiceQuiet:['Речь не услышана. Нажмите микрофон и повторите команду.','No speech heard. Click the microphone and repeat your command.','Сөз естілмеді. Микрофонды басып, пәрменді қайталаңыз.'],
     review:['Добавила услышанное к вашему тексту. Проверьте и отправьте.','Added the transcript to your draft. Review and send it.','Естігенімді мәтініңізге қостым. Тексеріп, жіберіңіз.'],
     thinking:['Готовлю подсказку…','Preparing a suggestion…','Кеңес дайындап жатырмын…'],
     stopped:['Ответ остановлен. Вопрос сохранён в поле ввода, если оно было пустым.','Answer cancelled. Your question was restored if the input was empty.','Жауап тоқтатылды. Енгізу өрісі бос болса, сұрақ қалпына келтірілді.'],
@@ -45,7 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <header class="aigul-header">${robot}<div class="aigul-heading"><h2 id="aigul-title" data-text="name"></h2><p data-text="subtitle"></p></div><button class="aigul-close" type="button" data-label="close">×</button></header>
       <div class="aigul-context"></div><div class="aigul-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div class="aigul-tools"><button type="button" class="aigul-chip" data-text="help"></button><button type="button" class="aigul-chip" data-text="menu"></button></div>
-      <form class="aigul-form"><label class="aigul-label" for="aigul-input" data-text="label"></label><div class="aigul-compose"><input id="aigul-input" type="text" maxlength="1200" autocomplete="off" spellcheck="true"><button class="aigul-mic" type="button" aria-pressed="false" data-label="mic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button class="aigul-send" type="submit" data-label="send">↑</button></div>
+      <form class="aigul-form"><label class="aigul-label" for="aigul-input" data-text="label"></label><div class="aigul-compose"><input id="aigul-input" type="text" maxlength="1200" autocomplete="off" spellcheck="true"><button class="aigul-send" type="submit" data-label="send">↑</button></div>
+      <div class="aigul-voice-row"><button class="aigul-mic" type="button" aria-pressed="false" data-label="mic" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span class="aigul-mic-label" data-text="mic"></span></button><meter class="aigul-level" min="0" max="1" value="0" data-label="level" hidden></meter></div>
       <p class="aigul-status" role="status"></p><div class="aigul-options"><label><input class="aigul-speak" type="checkbox"><span data-text="speak"></span></label><button class="aigul-cancel" type="button" data-text="cancel" hidden></button></div><p class="aigul-privacy" data-text="privacy"></p></form>
     </section><button class="aigul-launch" type="button" aria-controls="aigul-panel" aria-expanded="false">${robot}<span data-text="name"></span></button>`;
   document.body.append(root);
@@ -82,13 +95,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const result=await response.json();if(typeof result.answer!=='string'||!result.answer.trim())throw new Error('Empty answer');return result;
   });
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const voice=new G.Voice({Recognition,onText:value=>{
+  let voiceKind='browser';
+  const voiceCallbacks={onText:value=>{
     if(panel.hidden||root.hidden||document.hidden)return;
+    if(value.length>1200){if(!input.value.trim())input.value=value.slice(0,1200);setStatus('long');return;}
     if(input.value.trim()){input.value=(input.value+' '+value).slice(0,1200);setStatus('review');}
     else{input.value=value.slice(0,1200);submit();}
-  },onState:state=>{const listening=state==='listening';mic.setAttribute('aria-pressed',String(listening));mic.dataset.label=listening?'stopMic':'mic';mic.setAttribute('aria-label',t(mic.dataset.label));
-    if(listening)setStatus('listening');else if(state==='idle')setStatus(pendingQuestion?'thinking':'');else if(['not-allowed','service-not-allowed'].includes(state))setStatus('denied');else setStatus('voiceError');
-  }});
+  },onState:state=>{
+    const active=['listening','requesting','processing'].includes(state);mic.dataset.voiceState=state;mic.setAttribute('aria-pressed',String(active));mic.dataset.label=state==='listening'?'stopMic':active?'cancelVoice':'mic';
+    mic.setAttribute('aria-label',t(mic.dataset.label));mic.title=t(mic.dataset.label);$('.aigul-mic-label').dataset.text=mic.dataset.label;$('.aigul-mic-label').textContent=t(mic.dataset.label);$('.aigul-level').hidden=state!=='listening'||voiceKind!=='server';
+    if(active)setStatus(state);else if(state==='idle')setStatus(pendingQuestion?'thinking':'ready');else if(['not-allowed','service-not-allowed'].includes(state))setStatus('denied');else setStatus(({'network':'voiceNetwork','audio-capture':'voiceDevice','no-speech':'voiceQuiet','timeout':'voiceQuiet','permission-timeout':'voiceTimeout','request-timeout':'voiceTimeout','audio-unavailable':'audioUnavailable','session-expired':'expired','rate-limit':'busy','provider-unavailable':'voiceProvider','transcription-error':'voiceError'})[state]||'voiceError');
+  }};
+  let voice=new G.Voice({Recognition,...voiceCallbacks});
+  async function configureVoice(){
+    setStatus('voiceChecking');
+    try{
+      const response=await fetch('/api/capabilities',{signal:AbortSignal.timeout(5000)});if(!response.ok)throw Error('capabilities');const capabilities=await response.json();
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if(capabilities.voice&&window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&Context&&window.AudioWorkletNode){
+        voiceKind='server';voice=new AigulAudio.Voice({mediaDevices:navigator.mediaDevices,AudioContext:Context,AudioWorkletNode:window.AudioWorkletNode,...voiceCallbacks,onLevel:value=>{$('.aigul-level').value=value;},transcribe:async(audio,language,signal)=>{
+          const res=await fetch('/api/guide/transcribe',{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('token')},body:JSON.stringify({audio:AigulAudio.base64(audio),language})});
+          if(!res.ok)throw Object.assign(Error('transcribe'),{status:res.status});return res.json();
+        }});$('.aigul-privacy').dataset.text='privacyServer';$('.aigul-privacy').textContent=t('privacyServer');
+      }
+    }catch{}
+    mic.disabled=voiceKind!=='server'&&!Recognition;setStatus(pendingQuestion?'thinking':mic.disabled?'noVoice':'ready');
+  }
   function stopWork(report=false){
     voice.stop();silence();requestVersion++;helper.cancel();
     if(pendingQuestion){if(!input.value.trim())input.value=pendingQuestion;pendingQuestion='';setStatus(report?'stopped':'');}
@@ -144,9 +176,8 @@ document.addEventListener('DOMContentLoaded', () => {
   greeting.querySelector('button').addEventListener('click',()=>{greeting.hidden=true;storage.set('greeted','1');});greeting.querySelector('span').addEventListener('click',()=>open());
   $('[data-text="help"]').addEventListener('click',()=>{voice.stop();const id=context();message(()=>G.help(id,user.role,lang()));});
   $('[data-text="menu"]').addEventListener('click',()=>{voice.stop();message(()=>t('menuIntro'));choices();});
-  cancel.addEventListener('click',()=>stopWork(true));mic.addEventListener('click',()=>{silence();voice.current?voice.stop():voice.start(lang());});
+  cancel.addEventListener('click',()=>stopWork(true));mic.addEventListener('click',()=>{silence();if(!voice.current)voice.start(lang());else if(voice.state==='listening'&&voice.finish)voice.finish();else voice.stop();});
   speak.checked=storage.get('speak')==='1';speak.disabled=!window.speechSynthesis;speak.addEventListener('change',()=>{storage.set('speak',speak.checked?'1':'0');if(!speak.checked)silence();});
-  if(!Recognition){mic.disabled=true;setStatus('noVoice');}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!root.hidden){e.preventDefault();e.stopImmediatePropagation();close();}},true);
   document.addEventListener('input',e=>{if(!root.contains(e.target)&&(page==='practice'||page==='practice-editor'||e.target.closest('#section-profile')))dirty=true;});
   document.addEventListener('edu:section',refreshContext);window.addEventListener('hashchange',refreshContext);
@@ -166,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Capture also covers VR scenes created after the lesson has loaded.
   document.addEventListener('enter-vr',()=>{immersive=true;syncSurface();},true);
   document.addEventListener('exit-vr',()=>{immersive=false;syncSurface();},true);
-  translate();syncSurface();
+  translate();syncSurface();configureVoice();
   let arrival;try{arrival=JSON.parse(storage.get('arrival'));}catch{}storage.remove('arrival');
   if(arrival?.path===location.pathname&&G.available(user.role).includes(arrival.id)){open(false);message(()=>t('opened')+title(arrival.id==='vr'?'playlists':arrival.id),'assistant',false);if(arrival.id==='vr')message(()=>G.help('vr',user.role,lang()),'assistant',false);}
   else if(page===user.role&&!storage.get('greeted')){greeting.hidden=false;storage.set('greeted','1');}

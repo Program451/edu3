@@ -40,6 +40,13 @@ test('EduPortal: complete role and learning workflows',async t=>{
   assert.equal((await api('POST','/api/guide/help','student',{question:{bad:true}})).status,400);
   for(const who of ['student','teacher','operator','admin'])assert.equal((await api('POST','/api/guide/help',who,{question:'Help',context:'profile',language:'en'})).status,503);
  });
+ await t.test('voice endpoint authenticates, validates WAV, handles silence and reports missing AI honestly',async()=>{
+  const wav=require('../public/aigul-audio').wav,make=samples=>({audio:Buffer.from(wav([samples],16000)).toString('base64'),language:'ru'});
+  assert.equal((await api('POST','/api/guide/transcribe',null,{})).status,401);
+  assert.equal((await api('POST','/api/guide/transcribe','student',{audio:'broken'})).status,400);
+  for(const who of ['student','teacher','operator','admin'])assert.deepEqual((await api('POST','/api/guide/transcribe',who,make(new Float32Array(4000)))).data,{transcript:''});
+  const spoken=Float32Array.from({length:4000},(_,i)=>Math.sin(i*.1)*.2);assert.equal((await api('POST','/api/guide/transcribe','student',make(spoken))).status,503);
+ });
  await t.test('malformed and oversized JSON return readable errors without exposing internals',async()=>{
   for(const [body,status] of [['{"broken":',400],[JSON.stringify({question:'x'.repeat(5*1024*1024)}),413]]){
    const response=await fetch(base+'/api/ai/ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tokens.student},body});assert.equal(response.status,status);assert.match(response.headers.get('content-type'),/application\/json/);const result=await response.json();assert.equal(typeof result.error,'string');assert.ok(!result.error.includes('SyntaxError'));

@@ -31,3 +31,7 @@ test('Gemini failures, quota and timeouts are safe and do not expose provider bo
  await assert.rejects(()=>client(async()=>({ok:true,json:async()=>({choices:[]})}))([]),/не вернул ответ/);
  await assert.rejects(()=>client(async()=>{throw new Error('must not call provider');},'')([]),/не настроен/);
 });
+test('Audio transcription forwards WAV, uses an optional audio model and honors cancellation',async()=>{
+ let request;const complete=client(async(_url,options)=>{request=options;return{ok:true,json:async()=>({choices:[{message:{content:'{"transcript":"hello"}'}}]})};},'test-key',{GEMINI_MODEL:'main',GEMINI_AUDIO_MODEL:'audio-model'});
+ const controller=new AbortController(),parts=[{type:'input_audio',input_audio:{data:'test-wav',format:'wav'}}];await complete([{role:'user',content:parts}],{audio:true,json:true,signal:controller.signal});const body=JSON.parse(request.body);assert.equal(body.model,'audio-model');assert.deepEqual(body.response_format,{type:'json_object'});assert.deepEqual(body.messages[0].content,parts);controller.abort();assert.equal(request.signal.aborted,true);
+});

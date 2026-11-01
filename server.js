@@ -4634,7 +4634,7 @@ app.get('/api/health', (req, res) => {
 // ─────────────────────────────────────────────
 app.get('/api/me', requireAuth('admin','operator','teacher','student'), (req,res) => res.json(req.user));
 app.post('/api/logout', requireAuth('admin','operator','teacher','student'), (req,res) => { revokeSession(req.headers.authorization.slice(7)); res.clearCookie('edu_session', {path:'/'}); res.json({ok:true}); });
-app.get('/api/capabilities', (req,res) => res.json({ ai: !!GEMINI_API_KEY, vision: !!GEMINI_API_KEY, vr: true, ar: true, image_max_bytes: 2 * 1024 * 1024 }));
+app.get('/api/capabilities', (req,res) => res.json({ ai: !!GEMINI_API_KEY, vision: !!GEMINI_API_KEY, voice: !!GEMINI_API_KEY, vr: true, ar: true, image_max_bytes: 2 * 1024 * 1024 }));
 app.get('/api/rtc-config', requireAuth('teacher','student'), (req,res) => {
   const iceServers = [{urls:'stun:stun.l.google.com:19302'}];
   if(process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) iceServers.push({ urls:process.env.TURN_URL.split(','), username:process.env.TURN_USERNAME, credential:process.env.TURN_CREDENTIAL });
@@ -4642,6 +4642,8 @@ app.get('/api/rtc-config', requireAuth('teacher','student'), (req,res) => {
 });
 require('./utils/learning').installLearning(app,{db,requireAuth,studentHasPlaylistAccess,getLessonAccessStatus,UPLOADS,canAccessLibraryBookDirect,studentGroupIds,completeAI,aiLimiter,upsertWeeklyGradeFromHomework,logAudit,ensureUpload:cloudFiles.ensureLocal});
 require('./utils/portal-guide').installPortalGuide(app,{requireAuth,aiLimiter,completeAI});
+const voiceLimiter=rateLimit({windowMs:60000,max:12,standardHeaders:true,legacyHeaders:false,message:{error:'Подождите минуту перед следующей голосовой командой.'}});
+require('./utils/voice').installVoice(app,{requireAuth,limiter:voiceLimiter,completeAI});
 
 app.use('/api', (req,res) => res.status(404).json({error:'API-маршрут не найден'}));
 

@@ -7,10 +7,11 @@ async function complete(messages, options = {}) {
   let response, data;
   try {
     response = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
-      method: 'POST', signal: AbortSignal.timeout(45000),
+      method: 'POST', signal: options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(45000)]):AbortSignal.timeout(45000),
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GEMINI_API_KEY}` },
-      body: JSON.stringify({ model: (options.vision && process.env.GEMINI_VISION_MODEL) || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', messages,
+      body: JSON.stringify({ model: (options.audio && process.env.GEMINI_AUDIO_MODEL) || (options.vision && process.env.GEMINI_VISION_MODEL) || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', messages,
         max_tokens: options.max_tokens || 1200, temperature: options.temperature ?? 0.6,
+        response_format:options.json?{type:'json_object'}:undefined,
         reasoning_effort: 'low' })
     });
     if (!response.ok) throw unavailable(response.status === 429 ? 'Лимит Gemini временно исчерпан. Повторите запрос позже.'

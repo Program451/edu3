@@ -65,11 +65,13 @@ const AigulGuide = (() => {
       try{const recognition=new this.Recognition();this.current=recognition;recognition.lang={ru:'ru-RU',en:'en-US',kk:'kk-KZ'}[lang]||'ru-RU';recognition.continuous=false;recognition.interimResults=false;
         recognition.onresult=event=>{if(generation!==this.generation)return;const value=event.results?.[0]?.[0]?.transcript?.trim();this.stop();if(value)this.onText(value);else this.onState('no-speech');};
         recognition.onerror=event=>{if(generation!==this.generation)return;this.stop();this.onState(event.error||'error');};
-        recognition.onend=()=>{if(generation!==this.generation)return;this.stop();};
-        this.onState('listening');this.timer=setTimeout(()=>{if(generation!==this.generation)return;this.stop();this.onState('timeout');},this.timeout);recognition.start();
+        recognition.onend=()=>{if(generation!==this.generation)return;this.stop();this.onState('no-speech');};
+        recognition.onaudiostart=()=>{if(generation!==this.generation)return;this.state='listening';this.onState('listening');};
+        this.state='requesting';this.onState('requesting');this.timer=setTimeout(()=>{if(generation!==this.generation)return;this.stop();this.onState('timeout');},this.timeout);recognition.start();
       }catch{this.stop();this.onState('error');}
     }
-    stop(){this.generation++;clearTimeout(this.timer);const current=this.current;this.current=null;if(current){try{current.abort();}catch{}this.onState('idle');}}
+    finish(){if(!this.current)return;this.state='processing';this.onState('processing');try{this.current.stop();}catch{this.stop();this.onState('error');}}
+    stop(){this.generation++;clearTimeout(this.timer);const current=this.current;this.current=null;this.state='idle';if(current){try{current.abort();}catch{}this.onState('idle');}}
   }
   class HelpRequest {
     constructor(request,timeout=55000){this.request=request;this.timeout=timeout;this.generation=0;}
