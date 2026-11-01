@@ -44,6 +44,18 @@ test('Voice listens once, stops on result, ignores duplicate and late callbacks'
   first.onresult({results:[[{transcript:'курстарды аш'}]]});first.onresult({results:[[{transcript:'second'}]]});assert.deepEqual(texts,['курстарды аш']);assert.equal(first.aborted,true);assert.equal(voice.current,null);
   voice.start('en');voice.stop();instances[1].onresult({results:[[{transcript:'late'}]]});assert.deepEqual(texts,['курстарды аш']);assert.equal(states.at(-1),'idle');
 });
+test('Speech output stops immediately, can restart, and ignores the old utterance ending late',()=>{
+ const spoken=[],states=[];let cancellations=0;const speaker=new guide.Speaker({synthesis:{speak:line=>spoken.push(line),cancel:()=>cancellations++},Utterance:class{constructor(text){this.text=text;}},onChange:state=>states.push(state)});
+ speaker.speak('Первый ответ','ru');const oldEnd=spoken[0].onend;assert.equal(spoken[0].lang,'ru-RU');assert.equal(states.at(-1),true);
+ speaker.stop();assert.equal(cancellations,1);assert.equal(speaker.current,null);assert.equal(states.at(-1),false);
+ speaker.speak('Next answer','en');oldEnd();assert.equal(speaker.current,spoken[1]);assert.equal(states.at(-1),true);
+ spoken[1].onend();assert.equal(speaker.current,null);assert.equal(states.at(-1),false);speaker.stop();assert.equal(cancellations,1);
+});
+test('Speech output releases its active state when synthesis fails or is unsupported',()=>{
+ const states=[];const speaker=new guide.Speaker({synthesis:{speak(){throw Error('blocked');},cancel(){}},Utterance:class{},onChange:state=>states.push(state)});
+ speaker.speak('Hello');assert.equal(speaker.current,null);assert.deepEqual(states,[true,false]);
+ const unsupported=new guide.Speaker({});assert.doesNotThrow(()=>unsupported.speak('Hello'));assert.equal(unsupported.current,null);
+});
 test('Voice permission errors, timeout and synchronous start failure release the microphone',async()=>{
   const {instances,Recognition}=fakeRecognition(),states=[];
   const voice=new guide.Voice({Recognition,onText:()=>assert.fail('Unexpected transcript'),onState:s=>states.push(s),timeout:8});

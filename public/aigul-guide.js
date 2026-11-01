@@ -73,6 +73,16 @@ const AigulGuide = (() => {
     finish(){if(!this.current)return;this.state='processing';this.onState('processing');try{this.current.stop();}catch{this.stop();this.onState('error');}}
     stop(){this.generation++;clearTimeout(this.timer);const current=this.current;this.current=null;this.state='idle';if(current){try{current.abort();}catch{}this.onState('idle');}}
   }
+  class Speaker {
+    constructor({synthesis,Utterance,onChange=()=>{}}){Object.assign(this,{synthesis,Utterance,onChange});this.current=null;}
+    speak(text,language='ru'){
+      if(!this.synthesis||!this.Utterance)return;this.stop();
+      const line=new this.Utterance(text);line.lang={ru:'ru-RU',en:'en-US',kk:'kk-KZ'}[language]||'ru-RU';this.current=line;
+      const finished=()=>{if(this.current!==line)return;this.current=null;this.onChange(false);};line.onend=line.onerror=finished;
+      this.onChange(true);try{this.synthesis.speak(line);}catch{this.stop();}
+    }
+    stop(){const line=this.current;if(!line)return;this.current=null;line.onend=line.onerror=null;try{this.synthesis.cancel();}catch{}this.onChange(false);}
+  }
   class HelpRequest {
     constructor(request,timeout=55000){this.request=request;this.timeout=timeout;this.generation=0;}
     async send(payload){
@@ -85,6 +95,6 @@ const AigulGuide = (() => {
     }
     cancel(){this.generation++;clearTimeout(this.timer);this.controller?.abort();this.controller=null;}
   }
-  return {catalog,available,destination,home,help,text,parse,Voice,HelpRequest};
+  return {catalog,available,destination,home,help,text,parse,Voice,Speaker,HelpRequest};
 })();
 if(typeof module!=='undefined')module.exports=AigulGuide;

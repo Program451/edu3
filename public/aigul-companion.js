@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     help:['Как здесь работать','Help with this page','Бетті пайдалану'],menu:['Все разделы','All sections','Барлық бөлімдер'],
     label:['Команда или вопрос','Command or question','Пәрмен немесе сұрақ'],placeholder:['Открой курсы…','Open courses…','Курстарды аш…'],
     send:['Отправить','Send','Жіберу'],mic:['Говорить с Айгуль','Talk to Aigul','Айгүлмен сөйлесу'],stopMic:['Готово — распознать','Done — transcribe','Дайын — тану'],cancelVoice:['Отменить запись','Cancel recording','Жазуды болдырмау'],
-    speak:['Озвучивать ответы','Read answers aloud','Жауаптарды дауыстап оқу'],cancel:['Остановить ответ','Cancel answer','Жауапты тоқтату'],
+    speak:['Озвучивать ответы','Read answers aloud','Жауаптарды дауыстап оқу'],stopSpeaking:['Остановить озвучку','Stop reading aloud','Дауыстап оқуды тоқтату'],cancel:['Остановить ответ','Cancel answer','Жауапты тоқтату'],
     privacy:['Микрофон включается по кнопке. Распознавание речи может использовать сервис браузера и интернет.','The microphone starts only when you click. Speech recognition may use your browser’s online service.','Микрофон түймені басқанда қосылады. Сөйлеуді тану браузердің интернет қызметін пайдалануы мүмкін.'],
     listening:['Слушаю… Скажите команду и сделайте паузу или нажмите «Готово».','Listening… Say a command, then pause or select Done.','Тыңдап тұрмын… Пәрменді айтып, кідіріңіз немесе «Дайын» түймесін басыңыз.'],
     ready:['Для голосовой команды нажмите «Говорить с Айгуль».','For a voice command, select Talk to Aigul.','Дауыстық пәрмен үшін «Айгүлмен сөйлесу» түймесін басыңыз.'],
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="aigul-tools"><button type="button" class="aigul-chip" data-text="help"></button><button type="button" class="aigul-chip" data-text="menu"></button></div>
       <form class="aigul-form"><label class="aigul-label" for="aigul-input" data-text="label"></label><div class="aigul-compose"><input id="aigul-input" type="text" maxlength="1200" autocomplete="off" spellcheck="true"><button class="aigul-send" type="submit" data-label="send">↑</button></div>
       <div class="aigul-voice-row"><button class="aigul-mic" type="button" aria-pressed="false" data-label="mic" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span class="aigul-mic-label" data-text="mic"></span></button><meter class="aigul-level" min="0" max="1" value="0" data-label="level" hidden></meter></div>
-      <p class="aigul-status" role="status"></p><div class="aigul-options"><label><input class="aigul-speak" type="checkbox"><span data-text="speak"></span></label><button class="aigul-cancel" type="button" data-text="cancel" hidden></button></div><p class="aigul-privacy" data-text="privacy"></p></form>
+      <p class="aigul-status" role="status"></p><div class="aigul-options"><label><input class="aigul-speak" type="checkbox"><span data-text="speak"></span></label><button class="aigul-stop-speaking" type="button" data-text="stopSpeaking" hidden></button><button class="aigul-cancel" type="button" data-text="cancel" hidden></button></div><p class="aigul-privacy" data-text="privacy"></p></form>
     </section><button class="aigul-launch" type="button" aria-controls="aigul-panel" aria-expanded="false">${robot}<span data-text="name"></span></button>`;
   document.body.append(root);
   const $=s=>root.querySelector(s),panel=$('.aigul-panel'),launch=$('.aigul-launch'),input=$('#aigul-input'),log=$('.aigul-log'),mic=$('.aigul-mic'),status=$('.aigul-status'),cancel=$('.aigul-cancel'),speak=$('.aigul-speak'),greeting=$('.aigul-greeting');
@@ -67,15 +67,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const visible=e=>e.getClientRects().length>0&&!e.closest('.hidden,[hidden]');
   const overlays=()=>[...document.querySelectorAll('.modal-overlay,.quiz-screen,dialog[open]')].filter(visible).sort((a,b)=>(parseInt(getComputedStyle(a).zIndex)||0)-(parseInt(getComputedStyle(b).zIndex)||0));
   const context=()=>overlays().some(e=>/lesson/i.test(e.id))?'lesson':G.available(user.role).includes(page)||['practice','practice-editor','vr','labs'].includes(page)?page:location.hash.slice(1)||G.home(user.role);
-  let initialized=false,utterance=null,pendingQuestion='',requestVersion=0,viewContext='',statusKey='',immersive=false,dirty=false;
+  let initialized=false,pendingQuestion='',requestVersion=0,viewContext='',statusKey='',immersive=false,dirty=false;
+  const speaker=new G.Speaker({synthesis:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance,onChange:active=>{$('.aigul-stop-speaking').hidden=!active;}});
   const records=[];
   const textValue=value=>typeof value==='function'?value():value;
   function say(value){
     if(!speak.checked||!window.speechSynthesis||panel.hidden||document.hidden||voice.current)return;
-    silence();utterance=new SpeechSynthesisUtterance(value);utterance.lang={ru:'ru-RU',en:'en-US',kk:'kk-KZ'}[lang()]||'ru-RU';
-    utterance.onend=utterance.onerror=()=>{utterance=null;};speechSynthesis.speak(utterance);
+    speaker.speak(value,lang());
   }
-  function silence(){if(utterance){utterance.onend=utterance.onerror=null;window.speechSynthesis?.cancel();utterance=null;}}
+  function silence(){speaker.stop();}
   function message(value,from='assistant',read=true){
     const node=document.createElement('div');node.className='aigul-message';node.dataset.speaker=from;
     if(from==='assistant'&&typeof value==='string'&&typeof EduAIText!=='undefined')EduAIText.render(node,value);else node.textContent=textValue(value);
@@ -178,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('[data-text="menu"]').addEventListener('click',()=>{voice.stop();message(()=>t('menuIntro'));choices();});
   cancel.addEventListener('click',()=>stopWork(true));mic.addEventListener('click',()=>{silence();if(!voice.current)voice.start(lang());else if(voice.state==='listening'&&voice.finish)voice.finish();else voice.stop();});
   speak.checked=storage.get('speak')==='1';speak.disabled=!window.speechSynthesis;speak.addEventListener('change',()=>{storage.set('speak',speak.checked?'1':'0');if(!speak.checked)silence();});
+  $('.aigul-stop-speaking').addEventListener('click',()=>{silence();mic.focus({preventScroll:true});});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!root.hidden){e.preventDefault();e.stopImmediatePropagation();close();}},true);
   document.addEventListener('input',e=>{if(!root.contains(e.target)&&(page==='practice'||page==='practice-editor'||e.target.closest('#section-profile')))dirty=true;});
   document.addEventListener('edu:section',refreshContext);window.addEventListener('hashchange',refreshContext);
