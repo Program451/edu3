@@ -1,0 +1,13 @@
+node_modules
+.git
+.env
+.env.*
+data
+uploads
+backups
+*.db*
+*.log
+.initial-admin-password
+.jwt-secret
+.demo-accounts.txt
+.demo-ids.json

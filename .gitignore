@@ -1,0 +1,41 @@
+# Зависимости
+node_modules/
+
+# Секреты и локальные настройки — никогда не коммитить
+.env
+.env.*
+!.env.example
+data/
+.initial-admin-password
+.demo-accounts.txt
+.demo-ids.json
+.test-data/
+*.db
+*.db-wal
+*.db-shm
+.jwt-secret
+
+# База данных и загруженные файлы (реальные данные пользователей)
+database.db
+database.db-journal
+database.db-wal
+database.db-shm
+uploads/
+
+# Логи
+*.log
+npm-debug.log*
+
+# Резервные копии
+backups/
+
+# ОС/IDE мусор
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Browser builds are recreated from package-lock.json by scripts/vendor.js.
+public/vendor/*
+!public/vendor/aframe.min.js
+!public/vendor/AFRAME-LICENSE.txt

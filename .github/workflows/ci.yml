@@ -1,0 +1,31 @@
+name: Portal checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: docker build -t eduportal:ci .
+      - name: Start container with persistent storage
+        run: |
+          docker run -d --name eduportal-ci -p 127.0.0.1:3000:3000 -v eduportal-ci:/app/data eduportal:ci
+          curl --fail --max-time 5 --retry 12 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/api/health
+          docker exec eduportal-ci node -e "const fs=require('fs');if(process.getuid()===0||!fs.existsSync('/app/data/database.db')||!fs.existsSync('/app/data/.jwt-secret'))process.exit(1)"
+          docker restart eduportal-ci
+          curl --fail --max-time 5 --retry 12 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/api/health
+      - name: Container log on failure
+        if: failure()
+        run: docker logs eduportal-ci || true
