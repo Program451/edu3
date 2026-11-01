@@ -3,6 +3,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const guide=require('../public/aigul-guide');
 const {guideMessages,installPortalGuide}=require('../utils/portal-guide');
 test('Aigul recognizes explicit section navigation in three languages',()=>{
+  assert.deepEqual(guide.parse('Открой AR','student'),{type:'navigate',id:'labs'});
+  assert.deepEqual(guide.parse('Открой курс','student'),{type:'navigate',id:'playlists'});
   for(const [input,id] of [['Айгуль, открой расписание!','schedule'],['пожалуйста открой библиотеку','library'],['Aigul, open courses','playlists'],['go to grades','grades'],['Айгүл, сабақ кестесін аш','schedule'],['зертхананы ашшы','labs'],['главная','home']])assert.deepEqual(guide.parse(input,'student'),{type:'navigate',id},input);
 });
 test('Aigul does not turn questions, negation, edits or external URLs into navigation',()=>{
@@ -23,6 +25,8 @@ test('Role whitelist protects both parsed commands and generated destinations',(
 test('Portal help is localized and distinguishes submitting from reviewing homework',()=>{
   assert.match(guide.help(guide.parse('Как сдать домашнее задание?','student').id,'student','ru'),/Прикрепите/);
   assert.match(guide.help(guide.parse('Как проверить домашнее задание?','teacher').id,'teacher','ru'),/очереди проверки/);
+  assert.match(guide.help('grades','teacher','ru'),/внесите оценки вручную/);
+  assert.match(guide.help('quizzes','teacher','en'),/Create a quiz/);
   for(const lang of ['ru','en','kk'])for(const role of ['student','teacher','operator','admin'])for(const id of guide.available(role)){assert.ok(guide.text(guide.catalog[id].title,lang));assert.ok(guide.help(id,role,lang).length>20);}
 });
 test('Every allowed navigation destination exists in its role page',()=>{
