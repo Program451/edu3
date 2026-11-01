@@ -1,0 +1,34 @@
+# Standalone configuration for a server with Caddy already running in Docker.
+# Use only this file, not as an override of compose.yaml.
+name: edu3
+
+services:
+  edu3-web:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /app/data
+      TRUST_PROXY: 1
+    volumes:
+      - portal-data:/app/data
+    networks:
+      - caddy
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  portal-data:
+
+networks:
+  caddy:
+    external: true
+    name: ${CADDY_NETWORK:-birge_default}
