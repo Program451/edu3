@@ -4641,6 +4641,7 @@ app.get('/api/rtc-config', requireAuth('teacher','student'), (req,res) => {
   res.json({iceServers});
 });
 require('./utils/learning').installLearning(app,{db,requireAuth,studentHasPlaylistAccess,getLessonAccessStatus,UPLOADS,canAccessLibraryBookDirect,studentGroupIds,completeAI,aiLimiter,upsertWeeklyGradeFromHomework,logAudit,ensureUpload:cloudFiles.ensureLocal});
+require('./utils/portal-guide').installPortalGuide(app,{requireAuth,aiLimiter,completeAI});
 
 app.use('/api', (req,res) => res.status(404).json({error:'API-маршрут не найден'}));
 

@@ -42,10 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!document.getElementById('section-'+name))return;
       const result=original(name,...args);
       if(location.hash!=='#'+name)history.pushState(null,'','#'+name);
-      current=name;mark(name);return result;
+      current=name;mark(name);document.dispatchEvent(new CustomEvent('edu:section',{detail:{name}}));return result;
     };
     original(current);mark(current);history.replaceState(null,'','#'+current);
-    const restore=()=>{const name=location.hash.slice(1)||fallback;if(name!==current&&document.getElementById('section-'+name)){original(name);current=name;mark(name);}};
+    const restore=()=>{const name=location.hash.slice(1)||fallback;if(name!==current&&document.getElementById('section-'+name)){original(name);current=name;mark(name);document.dispatchEvent(new CustomEvent('edu:section',{detail:{name}}));}};
     window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);
   }
   // Keyboard activation for the legacy course/lesson rows.
@@ -84,6 +84,7 @@ function eduEnhanceFormsAndDialogs(){
   document.addEventListener('keydown',e=>{
     if(!top)return;
     if(e.key==='Escape'){
+      if(document.querySelector('.aigul-companion:not([hidden]) .aigul-panel:not([hidden])'))return;
       e.preventDefault();e.stopImmediatePropagation();
       if(top.id==='quizScreen')window.exitQuiz?.();else top.click();
     }else if(e.key==='Tab'){

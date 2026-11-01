@@ -5,8 +5,17 @@ const {httpServer,db,wss}=require('../server');const {seedDemo}=require('../scri
 const ids=seedDemo(db,UPLOADS,'Test-Student-Only-2026!');
 const session=id=>signSession(db.prepare('SELECT * FROM users WHERE id=?').get(id));
 const tokens={student:session(ids.student),teacher:session(ids.teacher),operator:session(ids.operator),admin:session(ids.admin),other:session(ids.otherStudent)};
-let base;const sockets=[];
-async function api(method,url,who,body,extra={}){const headers={...extra};if(who)headers.Authorization='Bearer '+(tokens[who]||who);const opts={method,headers};if(body instanceof FormData)opts.body=body;else if(body!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}const res=await fetch(base+url,opts);let data;const text=await res.text();try{data=JSON.parse(text);}catch{data=text;}return {status:res.status,data,headers:res.headers};}
+let base,apiResumeAt=0;const sockets=[];
+async function api(method,url,who,body,extra={}){
+ // The integration suite can exceed 300 calls/minute. Honor the real limiter
+ // rather than weakening production protection or masking failed requests.
+ if(apiResumeAt>Date.now())await new Promise(resolve=>setTimeout(resolve,apiResumeAt-Date.now()));
+ const headers={...extra};if(who)headers.Authorization='Bearer '+(tokens[who]||who);const opts={method,headers};
+ if(body instanceof FormData)opts.body=body;else if(body!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
+ const res=await fetch(base+url,opts);
+ if(res.headers.get('ratelimit-limit')==='300'&&Number(res.headers.get('ratelimit-remaining'))<=2)apiResumeAt=Date.now()+Number(res.headers.get('ratelimit-reset'))*1000+100;
+ let data;const text=await res.text();try{data=JSON.parse(text);}catch{data=text;}return {status:res.status,data,headers:res.headers};
+}
 function homework(lesson=ids.lesson){const f=new FormData();f.set('lesson_id',String(lesson));f.set('file',new Blob([fs.readFileSync(path.join(__dirname,'../demo/demo-guide.pdf'))],{type:'application/pdf'}),'report.pdf');return f;}
 async function createQuiz(lessonId) {
  const form=new FormData();form.set('title','Regression quiz');if(lessonId)form.set('lesson_id',String(lessonId));
@@ -26,6 +35,11 @@ async function connect(who){const ws=new WebSocket(base.replace('http:','ws:')+'
 after(async()=>{for(const ws of sockets)ws.terminate();await new Promise(r=>wss.close(r));await new Promise(r=>httpServer.close(r));db.close();fs.rmSync(process.env.DATA_DIR,{recursive:true,force:true});});
 test('EduPortal: complete role and learning workflows',async t=>{
  if(!httpServer.listening)await new Promise(r=>httpServer.once('listening',r));base='http://127.0.0.1:'+httpServer.address().port;
+ await t.test('portal guide requires authentication, validates input, and fails honestly without AI for each role',async()=>{
+  assert.equal((await api('POST','/api/guide/help',null,{question:'Help'})).status,401);
+  assert.equal((await api('POST','/api/guide/help','student',{question:{bad:true}})).status,400);
+  for(const who of ['student','teacher','operator','admin'])assert.equal((await api('POST','/api/guide/help',who,{question:'Help',context:'profile',language:'en'})).status,503);
+ });
  await t.test('malformed and oversized JSON return readable errors without exposing internals',async()=>{
   for(const [body,status] of [['{"broken":',400],[JSON.stringify({question:'x'.repeat(5*1024*1024)}),413]]){
    const response=await fetch(base+'/api/ai/ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tokens.student},body});assert.equal(response.status,status);assert.match(response.headers.get('content-type'),/application\/json/);const result=await response.json();assert.equal(typeof result.error,'string');assert.ok(!result.error.includes('SyntaxError'));

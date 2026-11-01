@@ -1,6 +1,6 @@
 {
   "name": "edu-portal",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "ЕдуПортал — образовательная платформа с VR/360°, AR и AI",
   "main": "server.js",
   "engines": {
