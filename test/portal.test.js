@@ -286,16 +286,13 @@ test('EduPortal: complete role and learning workflows',async t=>{
  await require('./learning-workflows')(t,{api,db,ids,assessmentCourse,createQuiz,homework,UPLOADS});
  await t.test('logout revokes one session; password change revokes all earlier sessions',async()=>{const old=session(ids.student);assert.equal((await api('POST','/api/logout',old)).status,200);assert.equal((await api('GET','/api/me',old)).status,401);assert.equal((await api('GET','/api/me','student')).status,200);const r=await api('PUT','/api/me/credentials','student',{current_password:'Test-Student-Only-2026!',new_password:'New-Student-Test-2026!'});assert.equal(r.status,200);assert.equal((await api('GET','/api/me','student')).status,401);assert.equal((await api('GET','/api/me',r.data.token)).status,200);});
  await t.test('database backup is consistent and unknown APIs are JSON 404',async()=>{const backup=await api('POST','/api/admin/backups','admin',{});assert.equal(backup.status,201);assert.equal((await api('GET','/api/admin/backups','admin')).status,200);assert.equal((await api('GET','/api/missing','admin')).status,404);assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);});
- await t.test('certificates are issued only after completion and keep an immutable verifiable snapshot',async()=>{
+ await t.test('certificates use the built-in template and are issued only after completion',async()=>{
    tokens.student=session(ids.student);tokens.teacher=session(ids.teacher);tokens.other=session(ids.otherStudent);tokens.admin=session(ids.admin);
    db.prepare('DELETE FROM lesson_progress WHERE student_id=? AND lesson_id IN (SELECT id FROM lessons WHERE playlist_id=?)').run(ids.student,ids.course);
-   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nWQAAAAASUVORK5CYII=';
-   const template=await api('POST','/api/certificate/templates','teacher',{name:'Main certificate',playlist_id:ids.course,image_data:image,fields:{}});
-   assert.equal(template.status,201);
-   assert.equal((await api('POST','/api/certificates/issue','teacher',{student_id:ids.student,playlist_id:ids.course,template_id:template.data.id})).status,409);
+   assert.equal((await api('POST','/api/certificates/issue','teacher',{student_id:ids.student,playlist_id:ids.course})).status,409);
    const insert=db.prepare('INSERT INTO lesson_progress(student_id,lesson_id,watched_seconds,duration_seconds,is_completed,completed_at) VALUES(?,?,?,?,1,CURRENT_TIMESTAMP)');
    for(const lessonId of ids.lessons.slice(0,3))insert.run(ids.student,lessonId,100,100);
-   const issued=await api('POST','/api/certificates/issue','teacher',{student_id:ids.student,playlist_id:ids.course,template_id:template.data.id});
+   const issued=await api('POST','/api/certificates/issue','teacher',{student_id:ids.student,playlist_id:ids.course});
    assert.equal(issued.status,201);assert.match(issued.data.serial_number,/^EDU-\d{4}-[A-F0-9]{8}$/);
    const mine=await api('GET','/api/certificates/mine','student');assert.equal(mine.status,200);assert.ok(mine.data.some(item=>item.id===issued.data.id));
    db.prepare("INSERT INTO app_settings(key,value) VALUES('public_url',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run('https://portal.example.test');
@@ -303,8 +300,8 @@ test('EduPortal: complete role and learning workflows',async t=>{
    assert.equal((await api('GET',`/api/certificates/${issued.data.id}/render-data`,'other')).status,403);
    const verified=await api('GET',`/api/certificates/verify/${issued.data.serial_number}?code=${issued.data.verification_code}`);
    assert.equal(verified.status,200);assert.equal(verified.data.valid,true);assert.equal(verified.data.teacher_name,'Александр · демо-преподаватель');
-   db.prepare('DELETE FROM certificate_templates WHERE id=?').run(template.data.id);
-   const snapshot=await api('GET',`/api/certificates/${issued.data.id}/render-data`,'student');assert.equal(snapshot.status,200);assert.equal(snapshot.data.image_data,image);
+   const snapshot=await api('GET',`/api/certificates/${issued.data.id}/render-data`,'student');assert.equal(snapshot.status,200);assert.match(snapshot.data.image_data,/^data:image\/jpeg;base64,/);
+   assert.equal(JSON.parse(snapshot.data.fields_json).course.maxLines,2);
    assert.equal((await api('GET',`/api/certificates/verify/${issued.data.serial_number}?code=wrong`)).status,404);
  });
 
