@@ -1895,7 +1895,7 @@ function openFileViewer(url, kind) {
         <div class="empty-state">
           <div class="empty-state-icon">📝</div>
           <p>Формат .doc не поддерживает предпросмотр в браузере.
-             <a href="${url}" target="_blank"><span data-i18n="t.openInNewTab">Открыть в новой вкладке</span></a></p>
+             <a rel="noopener" href="${url}" target="_blank"><span data-i18n="t.openInNewTab">Открыть в новой вкладке</span></a></p>
         </div>`;
     }
   }
@@ -1916,7 +1916,7 @@ async function renderProfileDocx(url) {
     box.innerHTML = `
       <div class="empty-state">
         <div class="empty-state-icon">⚠️</div>
-        <p><span data-i18n="t.cantDisplayDocument">Не удалось отобразить документ.</span> <a href="${url}" target="_blank"><span data-i18n="t.openInNewTab">Открыть в новой вкладке</span></a></p>
+        <p><span data-i18n="t.cantDisplayDocument">Не удалось отобразить документ.</span> <a rel="noopener" href="${url}" target="_blank"><span data-i18n="t.openInNewTab">Открыть в новой вкладке</span></a></p>
       </div>`;
   }
 }
@@ -2303,7 +2303,7 @@ async function loadHomework() {
             ${s.ai_feedback ? `<div class="hw-meta mt-8">🤖 ИИ: «${eduEscapeHtml(s.ai_feedback)}»${isAiPending ? ' — <b><span data-i18n="t.preliminary">предварительно</span></b>, можно изменить' : ''}</div>` : ''}
             ${s.comment && s.graded_by === 'teacher' ? `<div class="hw-meta mt-8">💬 ${eduEscapeHtml(s.comment)}</div>` : ''}
           </div>
-          <a href="${s.file_path}" target="_blank"
+          <a rel="noopener" href="${s.file_path}" target="_blank"
              class="btn btn-ghost btn-sm">
             📥 Скачать
           </a>
@@ -4514,5 +4514,6 @@ checkActiveTeacherCall();
 setInterval(checkActiveTeacherCall, 15000);
 window.addEventListener('pagehide', () => callTeardown(true));
 </script>
+<script src="/certificates-link.js"></script>
 </body>
 </html>
