@@ -78,10 +78,10 @@ async function makePdf(id){
   const x=canvas.getContext('2d');
   x.drawImage(img,0,0,canvas.width,canvas.height);
   const f=JSON.parse(c.fields_json||'{}');
-  drawFitted(x,c.student_name,f.name||{x:50,y:50,size:42,maxWidth:72,minSize:24},canvas.width,canvas.height,'#112445','800');
-  drawFitted(x,c.course_title,f.course||{x:50,y:66,size:26,maxWidth:70,minSize:16,maxLines:2},canvas.width,canvas.height,'#f7d77e','700');
-  drawFitted(x,c.teacher_name,f.teacher||{x:38,y:84.8,size:17,maxWidth:26,minSize:11},canvas.width,canvas.height,'#f7d77e','600');
-  drawFitted(x,new Date(c.issued_at).toLocaleDateString('ru-RU'),f.date||{x:68,y:84.8,size:17,maxWidth:18,minSize:12},canvas.width,canvas.height,'#f7d77e','600');
+  drawFitted(x,c.student_name,f.name||{x:50,y:50,size:38,maxWidth:62,minSize:16},canvas.width,canvas.height,'#112445','800');
+  drawFitted(x,`Курс: «${c.course_title}»`,f.course||{x:50,y:66,size:22,maxWidth:64,minSize:13,maxLines:2},canvas.width,canvas.height,'#f7d77e','700');
+  drawFitted(x,c.teacher_name,f.teacher||{x:38,y:84.8,size:15,maxWidth:20,minSize:9},canvas.width,canvas.height,'#f7d77e','600');
+  drawFitted(x,new Date(c.issued_at).toLocaleDateString('ru-RU'),f.date||{x:68,y:84.8,size:15,maxWidth:16,minSize:11},canvas.width,canvas.height,'#f7d77e','600');
   drawFitted(x,c.serial_number,f.serial||{x:50,y:94,size:10,maxWidth:38,minSize:8},canvas.width,canvas.height,'#d6b866','600');
   const q=document.createElement('div');q.style.position='fixed';q.style.left='-9999px';document.body.append(q);
   new QRCode(q,{text:c.verify_url,width:320,height:320,correctLevel:QRCode.CorrectLevel.M});
