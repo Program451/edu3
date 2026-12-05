@@ -1499,7 +1499,7 @@ const aiButton = `<a href="ar-assistant.html?lesson_id=${lessonId}" class="btn b
                   Читайте прямо здесь или скачайте файл
                 </div>
               </div>
-              <a href="${lesson.material_path}"
+              <a rel="noopener" href="${lesson.material_path}"
                  target="_blank" class="btn btn-primary btn-sm"
                  style="margin-left:auto">
                 📥 Скачать файл
@@ -2660,5 +2660,6 @@ if(requestedLesson)openLesson(requestedLesson);
 
 window.addEventListener('pagehide', () => callTeardown(true));
 </script>
+<script src="/certificates-link.js"></script>
 </body>
 </html>
