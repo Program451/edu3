@@ -42,10 +42,10 @@ function installCertificates({ app, db, requireAuth }) {
   `);
 
   const defaults = {
-    name: { x: 50, y: 50, size: 42, maxWidth: 72, minSize: 24 },
-    course: { x: 50, y: 66, size: 26, maxWidth: 70, minSize: 16, maxLines: 2 },
-    teacher: { x: 38, y: 84.8, size: 17, maxWidth: 26, minSize: 11 },
-    date: { x: 68, y: 84.8, size: 17, maxWidth: 18, minSize: 12 },
+    name: { x: 50, y: 50, size: 38, maxWidth: 62, minSize: 16 },
+    course: { x: 50, y: 66, size: 22, maxWidth: 64, minSize: 13, maxLines: 2 },
+    teacher: { x: 38, y: 84.8, size: 15, maxWidth: 20, minSize: 9 },
+    date: { x: 68, y: 84.8, size: 15, maxWidth: 16, minSize: 11 },
     serial: { x: 50, y: 94, size: 10, maxWidth: 38, minSize: 8 },
     qr: { x: 90.2, y: 78.5, size: 10.5 }
   };
