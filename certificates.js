@@ -44,9 +44,9 @@ function installCertificates({ app, db, requireAuth }) {
   const defaults = {
     name: { x: 50, y: 50, size: 42, maxWidth: 72, minSize: 24 },
     course: { x: 50, y: 66, size: 26, maxWidth: 70, minSize: 16, maxLines: 2 },
-    teacher: { x: 38, y: 88.8, size: 17, maxWidth: 26, minSize: 11 },
-    date: { x: 68, y: 88.8, size: 17, maxWidth: 18, minSize: 12 },
-    serial: { x: 50, y: 96, size: 10, maxWidth: 38, minSize: 8 },
+    teacher: { x: 38, y: 84.8, size: 17, maxWidth: 26, minSize: 11 },
+    date: { x: 68, y: 84.8, size: 17, maxWidth: 18, minSize: 12 },
+    serial: { x: 50, y: 94, size: 10, maxWidth: 38, minSize: 8 },
     qr: { x: 90.2, y: 78.5, size: 10.5 }
   };
   const selectTemplate = db.prepare(`SELECT t.*,p.title course_title FROM certificate_templates t
@@ -158,13 +158,13 @@ function installCertificates({ app, db, requireAuth }) {
     res.json(rows.map(r=>({...r,is_complete:r.total>0&&r.total===r.completed})));
   }));
   app.get('/api/certificates/:id/render-data', requireAuth('student','teacher','admin'), handler((req,res) => {
-    const cert=db.prepare('SELECT c.*,c.template_image_data image_data,c.template_fields_json fields_json FROM certificates c WHERE c.id=?').get(Number(req.params.id));
+    const cert=db.prepare('SELECT c.* FROM certificates c WHERE c.id=?').get(Number(req.params.id));
     if(!cert)return res.status(404).json({error:'Сертификат не найден'});
     if(req.user.role==='student'&&cert.student_id!==req.user.id)return res.status(403).json({error:'Недостаточно прав'});
     if(req.user.role==='teacher'&&!db.prepare('SELECT 1 FROM playlists WHERE id=? AND teacher_id=?').get(cert.playlist_id,req.user.id))return res.status(403).json({error:'Недостаточно прав'});
     const configured = db.prepare("SELECT value FROM app_settings WHERE key='public_url'").get()?.value;
     const baseUrl = String(configured || `${req.protocol}://${req.get('host')}`).replace(/\/+$/,'');
-    res.json({...cert,verify_url:`${baseUrl}/certificates.html?verify=${encodeURIComponent(cert.serial_number)}&code=${cert.verification_code}`});
+    res.json({...cert,image_data:DEFAULT_TEMPLATE_IMAGE,fields_json:JSON.stringify(defaults),verify_url:`${baseUrl}/certificates.html?verify=${encodeURIComponent(cert.serial_number)}&code=${cert.verification_code}`});
   }));
   app.get('/api/certificates/verify/:serial', handler((req,res) => {
     const cert=db.prepare(`SELECT c.serial_number,c.student_name,c.course_title,c.teacher_name,c.issued_at,c.revoked_at,c.revoke_reason
