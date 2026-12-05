@@ -295,7 +295,7 @@ test('EduPortal: complete role and learning workflows',async t=>{
    const insert=db.prepare('INSERT INTO lesson_progress(student_id,lesson_id,watched_seconds,duration_seconds,is_completed,completed_at) VALUES(?,?,?,?,1,CURRENT_TIMESTAMP)');
    for(const lessonId of ids.lessons.slice(0,3))insert.run(ids.student,lessonId,100,100);
    const issued=await api('POST','/api/certificates/issue','teacher',{student_id:ids.student,playlist_id:ids.course,template_id:template.data.id});
-   assert.equal(issued.status,201);assert.match(issued.data.serial_number,/^EDU-\\d{4}-[A-F0-9]{8}$/);
+   assert.equal(issued.status,201);assert.match(issued.data.serial_number,/^EDU-\d{4}-[A-F0-9]{8}$/);
    const mine=await api('GET','/api/certificates/mine','student');assert.equal(mine.status,200);assert.ok(mine.data.some(item=>item.id===issued.data.id));
    db.prepare("INSERT INTO app_settings(key,value) VALUES('public_url',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run('https://portal.example.test');
    const rendered=await api('GET',`/api/certificates/${issued.data.id}/render-data`,'student');assert.equal(rendered.status,200);assert.match(rendered.data.verify_url,/^https:\/\/portal\.example\.test\//);
