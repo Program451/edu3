@@ -3,7 +3,14 @@ const $=s=>document.querySelector(s);
 const api=async(url,options={})=>{const r=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{}) ,...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Ошибка сервера');return data};
 const notice=(message,bad=false)=>{const n=$('#notice');n.hidden=false;n.textContent=message;n.className='notice '+(bad?'bad':'ok')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('#back').onclick=()=>history.length>1?history.back():location.assign('/');
+const roleHomes={student:'/student.html',teacher:'/teacher.html',admin:'/admin.html',operator:'/operator.html'};
+let activeUser=null;
+$('#dashboardLink').onclick=()=>location.assign(roleHomes[activeUser?.role]||'/');
+$('#logoutCertificates').onclick=()=>{sessionStorage.removeItem('token');location.assign('/')};
+function setPortalNav(user){
+  activeUser=user;
+  $('#sidebarRole').textContent=user?.role==='teacher'?'Преподаватель':user?.role==='student'?'Студент':user?.role==='admin'?'Администратор':'Пользователь';
+}
 
 async function currentUser(){if(!token)return null;for(const url of ['/api/profile','/api/auth/me','/api/me']){try{return await api(url)}catch{}}return null}
 async function imageFromFile(file){if(file.size>8*1024*1024)throw new Error('Файл больше 8 МБ');if(file.type==='application/pdf'){const pdfjs=await import('/vendor/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.mjs';const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;const page=await pdf.getPage(1),vp=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;return canvas.toDataURL('image/jpeg',.9)}return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
@@ -86,8 +93,8 @@ async function makePdf(id){
   const q=document.createElement('div');q.style.position='fixed';q.style.left='-9999px';document.body.append(q);
   new QRCode(q,{text:c.verify_url,width:320,height:320,correctLevel:QRCode.CorrectLevel.M});
   await new Promise(r=>setTimeout(r,40));
-  const qi=q.querySelector('canvas,img'),p=f.qr||{x:90.2,y:78.5,size:10.5},size=canvas.width*p.size/100;
-  x.fillStyle='#fff';x.fillRect(canvas.width*p.x/100-size/2-8,canvas.height*p.y/100-size/2-8,size+16,size+16);
+  const qi=q.querySelector('canvas,img'),p=f.qr||{x:90.2,y:78.5,size:8.6},size=canvas.width*p.size/100;
+  x.fillStyle='#fff';x.fillRect(canvas.width*p.x/100-size/2-5,canvas.height*p.y/100-size/2-5,size+10,size+10);
   x.drawImage(qi,canvas.width*p.x/100-size/2,canvas.height*p.y/100-size/2,size,size);q.remove();
   const jpg=canvas.toDataURL('image/jpeg',.95),pdf=pdfWithJpeg(dataUrlBytes(jpg),canvas.width,canvas.height),a=document.createElement('a');
   const pdfUrl=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
@@ -96,4 +103,4 @@ async function makePdf(id){
   setTimeout(()=>URL.revokeObjectURL(pdfUrl),60000);notice('PDF готов и скачан');
 }
 async function verify(serial,code){$('#verify').hidden=false;try{const c=await api(`/api/certificates/verify/${encodeURIComponent(serial)}?code=${encodeURIComponent(code)}`);$('#verifyResult').innerHTML=`<h3 class="${c.valid?'ok':'bad'}">${c.valid?'✓ Сертификат действителен':'✕ Сертификат отозван'}</h3><p><b>Получатель:</b> ${esc(c.student_name)}</p><p><b>Курс:</b> ${esc(c.course_title)}</p><p><b>Серийный номер:</b> ${esc(c.serial_number)}</p><p><b>Дата выдачи:</b> ${new Date(c.issued_at).toLocaleDateString('ru-RU')}</p><p><b>Преподаватель:</b> ${esc(c.teacher_name||'—')}</p>`}catch(err){$('#verifyResult').innerHTML=`<h3 class="bad">✕ ${esc(err.message)}</h3>`}}
-const params=new URLSearchParams(location.search);if(params.get('verify'))verify(params.get('verify'),params.get('code')||'');else currentUser().then(u=>{const user=u?.user||u;if(!user)throw new Error('Войдите в систему');return user.role==='teacher'?teacher():user.role==='student'?student():teacher()}).catch(e=>notice(e.message,true));
+const params=new URLSearchParams(location.search);if(params.get('verify'))verify(params.get('verify'),params.get('code')||'');else currentUser().then(u=>{const user=u?.user||u;if(!user)throw new Error('Войдите в систему');setPortalNav(user);return user.role==='teacher'?teacher():user.role==='student'?student():teacher()}).catch(e=>notice(e.message,true));
