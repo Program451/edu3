@@ -8,43 +8,43 @@
   <link rel="stylesheet" href="/certificates.css">
 </head>
 <body>
-  <header class="topbar">
-    <a href="/" class="brand">ЕдуПортал</a>
-    <div>
-      <h1>Сертификаты</h1>
-      <p>Единый официальный шаблон для всех курсов</p>
-    </div>
-    <button id="back">Вернуться в кабинет</button>
-  </header>
-  <main>
-    <section id="notice" class="notice" hidden></section>
-    <section id="verify" class="card verify-card" hidden>
-      <h2>Проверка сертификата</h2>
-      <div id="verifyResult"></div>
-    </section>
-    <section id="student" hidden>
-      <div class="section-heading">
-        <div><h2>Мои сертификаты</h2><p>После завершения курса сертификат формируется автоматически.</p></div>
+  <div class="app-shell">
+    <aside class="portal-sidebar">
+      <a href="/" class="sidebar-brand"><span class="brand-mark">Е</span><span>ЕдуПортал</span></a>
+      <div class="sidebar-account">
+        <span class="avatar">🎓</span>
+        <div><b id="sidebarRole">Пользователь</b><small>Личный кабинет</small></div>
       </div>
-      <div id="studentList" class="grid"></div>
-    </section>
-    <section id="teacher" hidden>
-      <section class="certificate-info">
-        <div class="info-icon">✓</div>
+      <nav class="certificate-nav" aria-label="Навигация кабинета">
+        <button id="dashboardLink" type="button"><span>⌂</span>Кабинет</button>
+        <div class="active" aria-current="page"><span>▤</span>Сертификаты</div>
+      </nav>
+      <button id="logoutCertificates" class="logout-button" type="button"><span>↪</span>Выйти</button>
+    </aside>
+    <div class="portal-main">
+      <header class="topbar">
         <div>
-          <h2>Сертификаты уже настроены</h2>
-          <p>Создавайте и проводите курсы как обычно. ФИО, название курса, преподаватель, дата, номер и QR-код автоматически размещаются на едином шаблоне.</p>
+          <h1>Сертификаты</h1>
+          <p>Единый официальный шаблон для всех курсов</p>
         </div>
-      </section>
-      <section class="card">
-        <div class="section-heading">
-          <div><h2>Выдача сертификатов</h2><p>Выберите курс. Сертификат доступен после прохождения всех уроков.</p></div>
-          <label class="course-select">Курс<select id="teacherCourse"></select></label>
-        </div>
-        <div id="students"></div>
-      </section>
-    </section>
-  </main>
+      </header>
+      <main>
+        <section id="notice" class="notice" hidden></section>
+        <section id="verify" class="card verify-card" hidden><h2>Проверка сертификата</h2><div id="verifyResult"></div></section>
+        <section id="student" hidden>
+          <div class="section-heading"><div><h2>Мои сертификаты</h2><p>После завершения курса сертификат формируется автоматически.</p></div></div>
+          <div id="studentList" class="grid"></div>
+        </section>
+        <section id="teacher" hidden>
+          <section class="certificate-info"><div class="info-icon">✓</div><div><h2>Сертификаты уже настроены</h2><p>Создавайте курсы как обычно. ФИО, название курса, преподаватель, дата, номер и QR-код размещаются автоматически.</p></div></section>
+          <section class="card">
+            <div class="section-heading"><div><h2>Выдача сертификатов</h2><p>Выберите курс. Сертификат доступен после прохождения всех уроков.</p></div><label class="course-select">Курс<select id="teacherCourse"></select></label></div>
+            <div id="students"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
   <script src="/vendor/qrcode.min.js"></script>
   <script type="module" src="/certificates.js"></script>
 </body>
