@@ -90,8 +90,10 @@ async function makePdf(id){
   x.fillStyle='#fff';x.fillRect(canvas.width*p.x/100-size/2-8,canvas.height*p.y/100-size/2-8,size+16,size+16);
   x.drawImage(qi,canvas.width*p.x/100-size/2,canvas.height*p.y/100-size/2,size,size);q.remove();
   const jpg=canvas.toDataURL('image/jpeg',.95),pdf=pdfWithJpeg(dataUrlBytes(jpg),canvas.width,canvas.height),a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=`certificate-${c.serial_number}.pdf`;a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);notice('PDF готов и скачан');
+  const pdfUrl=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+  a.href=pdfUrl;a.download=`certificate-${c.serial_number}.pdf`;a.style.display='none';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(pdfUrl),60000);notice('PDF готов и скачан');
 }
 async function verify(serial,code){$('#verify').hidden=false;try{const c=await api(`/api/certificates/verify/${encodeURIComponent(serial)}?code=${encodeURIComponent(code)}`);$('#verifyResult').innerHTML=`<h3 class="${c.valid?'ok':'bad'}">${c.valid?'✓ Сертификат действителен':'✕ Сертификат отозван'}</h3><p><b>Получатель:</b> ${esc(c.student_name)}</p><p><b>Курс:</b> ${esc(c.course_title)}</p><p><b>Серийный номер:</b> ${esc(c.serial_number)}</p><p><b>Дата выдачи:</b> ${new Date(c.issued_at).toLocaleDateString('ru-RU')}</p><p><b>Преподаватель:</b> ${esc(c.teacher_name||'—')}</p>`}catch(err){$('#verifyResult').innerHTML=`<h3 class="bad">✕ ${esc(err.message)}</h3>`}}
 const params=new URLSearchParams(location.search);if(params.get('verify'))verify(params.get('verify'),params.get('code')||'');else currentUser().then(u=>{const user=u?.user||u;if(!user)throw new Error('Войдите в систему');return user.role==='teacher'?teacher():user.role==='student'?student():teacher()}).catch(e=>notice(e.message,true));
