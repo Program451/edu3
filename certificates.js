@@ -47,7 +47,7 @@ function installCertificates({ app, db, requireAuth }) {
     teacher: { x: 38, y: 84.8, size: 15, maxWidth: 20, minSize: 9 },
     date: { x: 68, y: 84.8, size: 15, maxWidth: 16, minSize: 11 },
     serial: { x: 50, y: 94, size: 10, maxWidth: 38, minSize: 8 },
-    qr: { x: 90.2, y: 78.5, size: 10.5 }
+    qr: { x: 90.2, y: 78.5, size: 8.6 }
   };
   const selectTemplate = db.prepare(`SELECT t.*,p.title course_title FROM certificate_templates t
     JOIN playlists p ON p.id=t.playlist_id WHERE t.id=?`);
