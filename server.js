@@ -6,6 +6,7 @@ const jwt        = require('jsonwebtoken');
 const cors       = require('cors');
 const path       = require('path');
 const fs         = require('fs');
+const crypto     = require('node:crypto');
 const { extractDocumentText } = require('./utils/document-text');
 
 const helmet     = require('helmet');
@@ -966,7 +967,7 @@ function generateUsername(fullName, existingUsernames) {
 function generateRandomPassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
   let pass = '';
-  for (let i = 0; i < 10; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 10; i++) pass += chars[crypto.randomInt(chars.length)];
   return pass;
 }
 // Приводит заголовок столбца к нормализованному виду для гибкого сопоставления
@@ -4641,6 +4642,7 @@ app.get('/api/rtc-config', requireAuth('teacher','student'), (req,res) => {
   res.json({iceServers});
 });
 require('./utils/learning').installLearning(app,{db,requireAuth,studentHasPlaylistAccess,getLessonAccessStatus,UPLOADS,canAccessLibraryBookDirect,studentGroupIds,completeAI,aiLimiter,upsertWeeklyGradeFromHomework,logAudit,ensureUpload:cloudFiles.ensureLocal});
+require('./certificates').installCertificates({ app, db, requireAuth });
 require('./utils/portal-guide').installPortalGuide(app,{requireAuth,aiLimiter,completeAI});
 const voiceLimiter=rateLimit({windowMs:60000,max:12,standardHeaders:true,legacyHeaders:false,message:{error:'Подождите минуту перед следующей голосовой командой.'}});
 require('./utils/voice').installVoice(app,{requireAuth,limiter:voiceLimiter,completeAI});
