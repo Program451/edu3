@@ -21,3 +21,9 @@ test('headset login returns to the shared lesson and rejects outside destination
  for(const next of ['/vr.html?lesson_id=2','labs.html?lab=molecule#experiment','/practice.html?id=7']){scope.location.search='?next='+encodeURIComponent(next);assert.equal(scope.eduLoginTarget('student'),next);assert.equal(scope.eduLoginTarget('teacher'),next);assert.equal(scope.eduLoginTarget('admin'),'admin.html');}
  for(const next of ['https://example.com','//example.com','/vr.html/../admin.html','/admin.html','javascript:alert(1)','/vr.html\n']){scope.location.search='?next='+encodeURIComponent(next);assert.equal(scope.eduLoginTarget('student'),'student.html');}
 });
+
+test('certificate center reuses the portal session token',()=>{
+ const code=fs.readFileSync(path.join(__dirname,'../public/certificates.js'),'utf8');
+ assert.ok(code.includes("sessionStorage.getItem('token')"));
+ assert.ok(!code.includes("localStorage.getItem('token')"));
+});
