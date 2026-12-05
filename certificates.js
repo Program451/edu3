@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const DEFAULT_TEMPLATE_IMAGE = require('./utils/default-certificate-template');
 
 function installCertificates({ app, db, requireAuth }) {
   db.exec(`
@@ -41,11 +42,12 @@ function installCertificates({ app, db, requireAuth }) {
   `);
 
   const defaults = {
-    name: { x: 50, y: 49, size: 34 },
-    course: { x: 50, y: 61, size: 22 },
-    date: { x: 27, y: 81, size: 15 },
-    serial: { x: 71, y: 81, size: 13 },
-    qr: { x: 82, y: 68, size: 15 }
+    name: { x: 50, y: 50, size: 42, maxWidth: 72, minSize: 24 },
+    course: { x: 50, y: 66, size: 26, maxWidth: 70, minSize: 16, maxLines: 2 },
+    teacher: { x: 38, y: 88.8, size: 17, maxWidth: 26, minSize: 11 },
+    date: { x: 68, y: 88.8, size: 17, maxWidth: 18, minSize: 12 },
+    serial: { x: 50, y: 96, size: 10, maxWidth: 38, minSize: 8 },
+    qr: { x: 90.2, y: 78.5, size: 10.5 }
   };
   const selectTemplate = db.prepare(`SELECT t.*,p.title course_title FROM certificate_templates t
     JOIN playlists p ON p.id=t.playlist_id WHERE t.id=?`);
@@ -69,10 +71,18 @@ function installCertificates({ app, db, requireAuth }) {
   function issue(studentId, playlistId, templateId, teacherId) {
     const old = db.prepare('SELECT * FROM certificates WHERE student_id=? AND playlist_id=?').get(studentId, playlistId);
     if (old) return old;
-    const template = selectTemplate.get(templateId);
-    if (!template || template.teacher_id !== teacherId || template.playlist_id !== playlistId || !template.is_active) {
+    const customTemplate = templateId ? selectTemplate.get(templateId) : null;
+    if (customTemplate && (customTemplate.teacher_id !== teacherId || customTemplate.playlist_id !== playlistId || !customTemplate.is_active)) {
       const error = new Error('Шаблон сертификата недоступен'); error.status = 400; throw error;
     }
+    const course = db.prepare('SELECT id,title FROM playlists WHERE id=? AND teacher_id=?').get(playlistId, teacherId);
+    if (!course) { const error = new Error('Курс не найден'); error.status = 404; throw error; }
+    const template = customTemplate || {
+      id: null,
+      course_title: course.title,
+      image_data: DEFAULT_TEMPLATE_IMAGE,
+      fields_json: JSON.stringify(defaults)
+    };
     if (!assigned.get(playlistId, teacherId, studentId)) {
       const error = new Error('Студент не назначен на этот курс'); error.status = 403; throw error;
     }
@@ -125,15 +135,18 @@ function installCertificates({ app, db, requireAuth }) {
     res.json(rows.map(r=>({...r,is_complete:r.total>0&&r.total===r.completed})));
   }));
   app.post('/api/certificates/issue', requireAuth('teacher'), handler((req,res) => {
-    const cert = issue(Number(req.body.student_id), Number(req.body.playlist_id), Number(req.body.template_id), req.user.id);
+    const cert = issue(Number(req.body.student_id), Number(req.body.playlist_id), req.body.template_id ? Number(req.body.template_id) : null, req.user.id);
     res.status(201).json(cert);
   }));
   app.post('/api/certificates/claim/:playlistId', requireAuth('student'), handler((req,res) => {
     const playlistId=Number(req.params.playlistId);
-    const template=db.prepare(`SELECT t.* FROM certificate_templates t JOIN group_teachers gt ON gt.playlist_id=t.playlist_id AND gt.teacher_id=t.teacher_id
-      JOIN group_students gs ON gs.group_id=gt.group_id WHERE t.playlist_id=? AND gs.student_id=? AND t.is_active=1 ORDER BY t.id DESC LIMIT 1`).get(playlistId,req.user.id);
-    if(!template)return res.status(404).json({error:'Преподаватель ещё не настроил сертификат для этого курса'});
-    res.status(201).json(issue(req.user.id,playlistId,template.id,template.teacher_id));
+    const assignment=db.prepare(`SELECT gt.teacher_id FROM group_teachers gt
+      JOIN group_students gs ON gs.group_id=gt.group_id
+      WHERE gt.playlist_id=? AND gs.student_id=? ORDER BY gt.teacher_id LIMIT 1`).get(playlistId,req.user.id);
+    if(!assignment)return res.status(404).json({error:'Курс не назначен студенту'});
+    const template=db.prepare(`SELECT id FROM certificate_templates
+      WHERE playlist_id=? AND teacher_id=? AND is_active=1 ORDER BY id DESC LIMIT 1`).get(playlistId,assignment.teacher_id);
+    res.status(201).json(issue(req.user.id,playlistId,template?.id || null,assignment.teacher_id));
   }));
   app.get('/api/certificates/mine', requireAuth('student'), handler((req,res) => {
     const rows=db.prepare(`SELECT DISTINCT p.id playlist_id,p.title,
