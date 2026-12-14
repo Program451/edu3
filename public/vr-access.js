@@ -28,7 +28,7 @@ function vrShareURL(current,configured){
  try{
   const here=new URL(current),base=new URL(configured||here.origin);
   const host=base.hostname.toLowerCase();if(base.protocol!=='https:'||base.username||base.password||host==='localhost'||host.endsWith('.localhost')||/^127\./.test(host)||['[::1]','0.0.0.0'].includes(host))return null;
-  if(!['/vr.html','/labs.html'].includes(here.pathname))return null;
+  if(!['/vr.html','/vr-classroom.html','/ar-pc.html','/labs.html'].includes(here.pathname))return null;
   const target=new URL(here.pathname,base.origin);
   for(const key of ['lesson_id','lab','practice','file'])if(here.searchParams.has(key))target.searchParams.set(key,here.searchParams.get(key));
   if(here.hash==='#experiment')target.hash=here.hash;

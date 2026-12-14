@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AR: устройство компьютера · ЕдуПортал</title>
+<link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="xr.css"><link rel="stylesheet" href="ar-pc.css">
+<script src="vendor/aframe.min.js" defer></script><script src="learning-client.js" defer></script><script src="ai-format.js" defer></script><script src="xr-kit.js" defer></script><script src="pc-model.js" defer></script><script src="pc-scene.js" defer></script><script src="ar-pc.js" defer></script>
+</head><body class="arpc-page">
+<header class="xr-header"><a id="backLink" href="labs.html">← В лабораторию</a><strong class="arpc-brand">ЕдуПортал <span>/ AR · КОМПЬЮТЕР</span></strong><a href="vr-classroom.html" id="classLink">VR-класс ↗</a></header>
+<main class="arpc-main">
+  <section id="stage" class="arpc-stage" aria-label="3D-модель компьютера. Нажмите на деталь, чтобы снять или установить её.">
+    <video id="cameraVideo" autoplay muted playsinline aria-hidden="true" hidden></video>
+    <div class="arpc-top"><span class="arpc-tag" id="modeTag">3D</span><span class="arpc-tag" id="counter">Снято 0 / 8</span></div>
+    <p id="hint" class="arpc-hint" role="status">Готовим модель…</p>
+    <div class="arpc-modes" role="group" aria-label="Режим просмотра">
+      <button id="mode3d" class="active" aria-pressed="true">3D</button>
+      <button id="modeCamera" aria-pressed="false">Камера</button>
+      <button id="modeAR" class="primary" aria-pressed="false" disabled>◈ AR на столе</button>
+    </div>
+  </section>
+  <aside class="arpc-panel">
+    <p class="arpc-eyebrow">ЛАБОРАТОРИЯ · ИНФОРМАТИКА</p>
+    <h1>Из чего состоит компьютер</h1>
+    <p class="arpc-lead">Наведите телефон на стол и разберите системный блок руками: касание или щипок пальцами снимает деталь, перетаскивание — переносит её. Порядок как в настоящей мастерской.</p>
+    <div class="arpc-actions"><button id="explodeAll" class="btn btn-primary">Разобрать всё</button><button id="assembleAll" class="btn btn-ghost">Собрать всё</button><button id="training" class="btn btn-ghost">Тренировка: собери ПК</button></div>
+    <p id="trainingStatus" class="arpc-training" role="status" hidden></p>
+    <ol id="partList" class="arpc-parts" aria-label="Детали компьютера"></ol>
+    <article id="partInfo" class="arpc-info" hidden aria-live="polite">
+      <h2 id="infoName"></h2><p id="infoRole"></p><p class="arpc-how"><b>Как снять:</b> <span id="infoHow"></span></p><p class="arpc-fact">✦ <span id="infoFact"></span></p>
+      <div class="arpc-info-actions"><button id="toggleSelected" class="btn btn-primary btn-sm"></button><button id="askPart" class="btn btn-ghost btn-sm">✦ Спросить Айгуль</button><button id="speakPart" class="btn btn-ghost btn-sm">🔊 Озвучить</button></div>
+    </article>
+    <section class="arpc-ai"><h2>Айгуль ✦</h2><div id="aiLog" class="arpc-ai-log" role="log" aria-live="polite"></div>
+      <form id="aiForm"><label for="aiQuestion" class="sr-only">Вопрос Айгуль</label><textarea id="aiQuestion" rows="2" maxlength="1500" placeholder="Например: зачем компьютеру и ОЗУ, и SSD?"></textarea><button id="aiAsk" class="btn btn-primary btn-sm" type="submit">Спросить ↑</button></form>
+      <p id="aiStatus" class="arpc-small" role="status">ИИ может ошибаться. Проверяйте важное по материалам урока.</p></section>
+  </aside>
+</main>
+<div id="xrOverlay" class="arpc-xr-overlay" hidden><div class="arpc-xr-hud"><span class="arpc-tag">AR · КОМПЬЮТЕР</span><p id="xrStatus" role="status">Медленно наведите телефон на стол или пол.</p><div class="arpc-xr-buttons"><button id="xrExplode">Разобрать</button><button id="xrAssemble">Собрать</button><button id="xrMove">Переместить</button><button id="xrExit">Выйти</button></div></div></div>
+</body></html>

@@ -1,0 +1,16 @@
+.vrc-page{margin:0;background:#0b1221;color:#eaf2ff;overflow:hidden}
+.vrc-page .xr-header{background:#111e33;border-color:#26334b;color:#fff}.vrc-page .xr-header a{color:#dae8ff}
+.vrc-brand{font-size:17px}.vrc-brand span{color:#8ea4c4;font-weight:400}
+.vrc-main{position:relative;height:calc(100dvh - 72px)}.vrc-main a-scene{position:absolute;inset:0;width:100%;height:100%}
+.vrc-card{position:absolute;z-index:5;left:20px;top:20px;max-width:400px;background:#111e33e8;border:1px solid #2a3c59;border-radius:12px;padding:14px 18px;font-size:12px;color:#bdcce3}
+.vrc-card h1{font-size:19px;color:#fff;margin:4px 0 6px}.vrc-eyebrow{font-size:10px;letter-spacing:.16em;color:#8effd7;margin:0}
+.vrc-support{position:absolute;right:20px;top:20px;z-index:5;font-size:11px;background:#111e33ed;color:#b9cdea;padding:8px 12px;border-radius:7px}
+.vrc-toolbar{position:absolute;z-index:6;left:50%;bottom:72px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;background:#111e33ed;border:1px solid #2a3c59;border-radius:12px;padding:10px;width:max-content;max-width:calc(100% - 24px)}
+.vrc-toolbar button{background:#223556;border:0;border-radius:8px;color:#fff;padding:9px 13px;font-size:12px;cursor:pointer}
+.vrc-toolbar button.primary{background:#2563eb}.vrc-toolbar button.vr{background:#59d8c0;color:#062019;font-weight:650}.vrc-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.vrc-toolbar button[aria-pressed="true"]{background:#b4234f}
+.vrc-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfe0f7}
+.vrc-ask{position:absolute;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;width:min(640px,calc(100% - 24px))}
+.vrc-ask input{flex:1;background:#0b1221ee;border:1px solid #2a3c59;color:#fff;border-radius:9px;padding:10px 12px;font:inherit;font-size:13px}
+.vrc-ask button{background:#2563eb;border:0;color:#fff;border-radius:9px;padding:0 16px;cursor:pointer}
+@media(max-width:760px){.vrc-card{right:12px;left:12px;top:12px;max-width:none;padding:10px 14px}.vrc-card h1{font-size:16px}.vrc-support{top:auto;bottom:178px;right:12px}.vrc-toolbar{bottom:64px;gap:5px;padding:7px}.vrc-toolbar button{padding:8px 9px;font-size:11px}}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VR-класс с Айгуль · ЕдуПортал</title>
+<link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="xr.css"><link rel="stylesheet" href="vr-classroom.css">
+<script src="vendor/aframe.min.js"></script><script src="learning-client.js" defer></script><script src="ai-format.js" defer></script><script src="aigul-audio.js" defer></script><script src="xr-kit.js" defer></script><script src="classroom-scene.js" defer></script><script src="vr-classroom.js" defer></script>
+</head><body class="vrc-page">
+<header class="xr-header"><a id="backLink" href="student.html">← К урокам</a><strong class="vrc-brand">ЕдуПортал <span>/ VR-КЛАСС</span></strong><a id="labLink" href="ar-pc.html">AR-лаборатория ↗</a></header>
+<main class="vrc-main">
+<a-scene id="classScene" embedded cursor="rayOrigin: mouse" raycaster="objects: .clickable" renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic; exposure: 1.05" background="color: #cfe6ff" webxr="referenceSpaceType: local-floor; optionalFeatures: local-floor,hand-tracking" xr-mode-ui="enterVREnabled: false; enterAREnabled: false" device-orientation-permission-ui="enabled: false" loading-screen="dotsColor: #59d8c0; backgroundColor: #0b1221">
+  <a-assets timeout="8000"><a-asset-item id="robotModel" src="models/cute_robot.glb"></a-asset-item></a-assets>
+  <a-entity id="room"></a-entity>
+  <a-entity id="board" position="0 1.75 -5.92"></a-entity>
+  <a-entity id="quizButtons" position="0 0.88 -5.86" visible="false"></a-entity>
+  <!-- Aigul -->
+  <a-entity id="aigul" position="-2.75 0 -4.7"></a-entity>
+  <a-entity id="aigulName" position="-2.75 2.05 -4.7"></a-entity>
+  <!-- In-world controls -->
+  <a-entity id="controls" position="0 1.02 0.15" rotation="-25 0 0"></a-entity>
+  <!-- Player -->
+  <a-entity id="rig" position="0 0 1.5">
+    <a-entity id="camera" camera position="0 1.6 0" look-controls="reverseMouseDrag: true" wasd-controls="enabled: false">
+      <a-cursor id="gaze" fuse="true" fuse-timeout="1500" raycaster="objects: .clickable; enabled: false" visible="false" color="#59d8c0"></a-cursor>
+    </a-entity>
+    <a-entity id="leftHand" laser-controls="hand: left" raycaster="objects: .clickable; far: 12; lineColor: #59d8c0"></a-entity>
+    <a-entity id="rightHand" laser-controls="hand: right" raycaster="objects: .clickable; far: 12; lineColor: #59d8c0"></a-entity>
+  </a-entity>
+</a-scene>
+<section class="vrc-card"><p class="vrc-eyebrow" id="lessonEyebrow">ВИРТУАЛЬНЫЙ КЛАСС</p><h1 id="lessonTitle">Загрузка урока…</h1><p id="status" role="status">Айгуль готовит объяснение.</p></section>
+<span class="vrc-support" id="vrSupport" role="status">Проверяем VR…</span>
+<div class="vrc-toolbar" role="toolbar" aria-label="Управление уроком">
+  <button id="prevStep">◀ Назад</button><button id="nextStep" class="primary">Далее ▶</button><button id="repeatStep">↻ Повторить</button><button id="quizMe">? Проверь меня</button><button id="voiceAsk">🎤 Вопрос голосом</button>
+  <label class="vrc-toggle"><input type="checkbox" id="speakToggle" checked> Голос Айгуль</label>
+  <button id="enterVR" class="vr">◈ Надеть VR-очки</button>
+</div>
+<form id="askForm" class="vrc-ask"><label for="askInput" class="sr-only">Вопрос Айгуль</label><input id="askInput" maxlength="1200" placeholder="Задайте вопрос Айгуль по теме урока…" autocomplete="off"><button type="submit">Спросить ↑</button></form>
+</main></body></html>

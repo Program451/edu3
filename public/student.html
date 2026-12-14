@@ -1460,7 +1460,8 @@ const aiButton = `<a href="ar-assistant.html?lesson_id=${lessonId}" class="btn b
     tabs.push({ id: 'tabHW', label: '📝 Д/З', type: 'hw' });
 
     body.innerHTML = `
-      <div style="padding:20px 24px;display:flex;justify-content:flex-end">
+      <div style="padding:20px 24px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+        <a href="vr-classroom.html?lesson_id=${lessonId}" class="btn btn-ghost btn-sm">◈ VR-класс с Айгуль</a>
         ${aiButton}
       </div>
 
